@@ -61,13 +61,19 @@ pub fn lock(root: &Path) -> Result<File> {
     let path = Path::new(&git_dir).join("yester.lock");
     let file = File::options()
         .create(true)
-        .append(true)
+        .truncate(false)
+        .write(true) // Windows only locks files that are open for writing.
         .open(&path)
         .with_context(|| format!("could not open {}", path.display()))?;
-    if let Err(TryLockError::WouldBlock) = file.try_lock() {
-        anstream::eprintln!("Waiting for another yester to finish...");
+    match file.try_lock() {
+        Ok(()) => return Ok(file),
+        Err(TryLockError::WouldBlock) => {
+            let _spinner = Spinner::start("Waiting for another yester to finish");
+            file.lock()
+        }
+        Err(TryLockError::Error(err)) => Err(err),
     }
-    file.lock().context("could not lock the notes")?;
+    .context("could not lock the notes")?;
     Ok(file)
 }
 
