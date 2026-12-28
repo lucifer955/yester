@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>yester: a work log for developers</title>
+  <meta name="description" content="Jot down what you do in the terminal, and get your standup for free. Plain Markdown, synced to a private Git repo you own." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="yester: a work log for developers" />
+  <meta property="og:description" content="Jot down what you do in the terminal, and get your standup for free." />
+  <meta property="og:url" content="https://lucifer955.github.io/yester/" />
+  <link rel="canonical" href="https://lucifer955.github.io/yester/" />
+  <link rel="icon" href="icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="bar"><strong class="name"><img src="icon.svg" alt="" width="40" height="40" />yester</strong><a href="https://github.com/lucifer955/yester">GitHub</a></div>
+      <h1>What did you do yesterday?</h1>
+      <p class="lead">Write a line in the terminal as you work. When someone asks, <code>yester standup</code> has the answer.</p>
+      <div class="install">
+        <div class="systems" role="group" aria-label="Your system" hidden>
+          <button type="button" data-system="unix" aria-pressed="true">Linux and macOS</button>
+          <button type="button" data-system="windows" aria-pressed="false">Windows</button>
+        </div>
+        <div class="command" data-for="unix">
+          <code>curl -fsSL https://raw.githubusercontent.com/lucifer955/yester/main/install.sh | sh</code>
+          <button type="button" class="copy" hidden>Copy</button>
+        </div>
+        <div class="command" data-for="windows">
+          <code>irm https://raw.githubusercontent.com/lucifer955/yester/main/install.ps1 | iex</code>
+          <button type="button" class="copy" hidden>Copy</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="try" id="try">
+      <div class="wrap">
+        <h2>Try it here</h2>
+        <p class="lead">Type a command or pick one below. This is a small copy that runs in your browser. Nothing you type is sent anywhere.</p>
+        <noscript><p>The demo needs JavaScript. The commands further down show what yester can do.</p></noscript>
+        <div class="panes">
+          <div class="terminal">
+            <div class="output" id="output" role="log" tabindex="0" aria-label="Terminal output"></div>
+            <form id="form">
+              <label for="input">$</label>
+              <input id="input" type="text" aria-label="Command" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" />
+            </form>
+          </div>
+          <div class="file">
+            <div class="filename" id="filename"></div>
+            <pre id="file" tabindex="0" aria-label="Today's Markdown file"></pre>
+          </div>
+        </div>
+        <div class="ideas" id="ideas"></div>
+      </div>
+    </section>
+
+    <section class="wrap why">
+      <div>
+        <h3>It knows where you are</h3>
+        <p>Notes written inside a Git repo remember that project. Your standup includes the commits you made there.</p>
+      </div>
+      <div>
+        <h3>It’s only Markdown</h3>
+        <p>One plain file per day. Read it, edit it or search it with any tool, with or without yester.</p>
+      </div>
+      <div>
+        <h3>It’s yours</h3>
+        <p>Notes stay on your computer, or sync to a private Git repo that you own. No account and no server.</p>
+      </div>
+    </section>
+
+    <section class="wrap commands">
+      <h2>Most days, this is all you need</h2>
+      <dl>
+        <div><dt>yester</dt><dd>Show today</dd></div>
+        <div><dt>yester add fixed the login bug</dt><dd>Write a note</dd></div>
+        <div><dt>yester add --on yesterday …</dt><dd>Write down what you forgot</dd></div>
+        <div><dt>yester todo review the PR</dt><dd>Add a todo</dd></div>
+        <div><dt>yester done review</dt><dd>Finish it</dd></div>
+        <div><dt>yester standup</dt><dd>What you did, and what is open</dd></div>
+        <div><dt>yester search token cache</dt><dd>Find it again months later</dd></div>
+      </dl>
+      <p><a href="https://github.com/lucifer955/yester#readme">All commands and settings</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a href="https://github.com/lucifer955/yester">Source code</a>
+      <a href="https://github.com/lucifer955/yester/issues">Report a problem</a>
+      <a href="https://github.com/lucifer955/yester/blob/main/LICENSE">MIT License</a>
+    </div>
+  </footer>
+
+  <script src="demo.js"></script>
+</body>
+</html>

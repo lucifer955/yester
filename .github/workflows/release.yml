@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            asset: yester-x86_64-linux.tar.gz
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            asset: yester-aarch64-linux.tar.gz
+          - runner: macos-latest
+            target: aarch64-apple-darwin
+            asset: yester-aarch64-macos.tar.gz
+          - runner: macos-latest
+            target: x86_64-apple-darwin
+            asset: yester-x86_64-macos.tar.gz
+          - runner: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: yester-x86_64-windows.zip
+
+    env:
+      TARGET: ${{ matrix.target }}
+      ASSET: ${{ matrix.asset }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build static binary
+        shell: bash
+        run: |
+          # Link the C runtime statically on Windows so no VC++ redistributable is needed.
+          if [ "$RUNNER_OS" = "Windows" ]; then export RUSTFLAGS="-C target-feature=+crt-static"; fi
+          cargo build --release --locked --target "$TARGET"
+
+      - name: Package (Linux and macOS)
+        if: runner.os != 'Windows'
+        run: |
+          tar -czf "$ASSET" -C "target/$TARGET/release" yester
+          shasum -a 256 "$ASSET" > "$ASSET.sha256"
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "target/$env:TARGET/release/yester.exe" -DestinationPath $env:ASSET
+          $hash = (Get-FileHash $env:ASSET -Algorithm SHA256).Hash.ToLower()
+          "$hash  $env:ASSET" | Out-File -Encoding ascii -NoNewline "$env:ASSET.sha256"
+
+      - name: Keep for the release
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: yester-*
+          if-no-files-found: error
+
+  # Publish once, after every build worked, so that the install scripts never
+  # see a release with missing downloads.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches Cargo.toml
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes

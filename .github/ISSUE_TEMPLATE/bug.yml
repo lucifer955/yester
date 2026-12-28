@@ -1,0 +1,17 @@
+name: Something doesn't work
+description: Report a problem
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: The command you ran, what you expected and what you got. Leave out private notes.
+      render: text
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version and system
+      placeholder: yester 0.5.0 on Ubuntu 24.04
+    validations:
+      required: true
